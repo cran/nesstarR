@@ -4,7 +4,7 @@
 \alias{nesstar_read_dataset}
 \title{Read one dataset into an R data frame}
 \usage{
-nesstar_read_dataset(x, dataset_number, columns = NULL)
+nesstar_read_dataset(x, dataset_number, columns = NULL, skip = 0L, n_max = Inf)
 }
 \arguments{
 \item{x}{A \code{nesstar_binary} object.}
@@ -13,17 +13,25 @@ nesstar_read_dataset(x, dataset_number, columns = NULL)
 
 \item{columns}{Character vector of the column names to read. If
 \code{NULL} (the default), the function reads all columns.}
+
+\item{skip}{Number of rows to skip before reading.}
+
+\item{n_max}{Maximum number of rows to read. Read a large dataset in
+blocks of rows with \code{skip} and \code{n_max} to decrease the memory
+use.}
 }
 \value{
 A \code{data.frame}.
 }
 \description{
-Numeric columns (mode 5) become \code{numeric}. String columns (mode 1)
-become \code{character}. Missing values become \code{NA}.
+Numeric columns become \code{numeric} and string columns become
+\code{character}. Older files can mark numeric columns as strings (mode 0 or
+1); these are detected from their data size. Missing values become \code{NA}.
 }
 \examples{
 path <- system.file("extdata", "example.Nesstar", package = "nesstarR")
 x <- nesstar_parse(path)
 nesstar_read_dataset(x, dataset_number = 1)
 nesstar_read_dataset(x, dataset_number = 1, columns = c("AGE", "NAME"))
+nesstar_read_dataset(x, dataset_number = 1, skip = 1, n_max = 2)
 }
